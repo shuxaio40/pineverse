@@ -9,9 +9,19 @@ async function start() {
   const origin = process.env.PINE_PUBLIC_ORIGIN
   const code = process.env.PINE_ACCESS_CODE ?? ''
   const password = process.env.PINE_FRIEND_GATE_PASSWORD ?? ''
-  if (!origin || code.length < 16 || code.length > 64 || password.length < 16 || password.length > 128) {
-    throw new Error('Configure the HTTPS origin and both access secrets')
+  const issues: string[] = []
+  if (!origin) issues.push('PINE_PUBLIC_ORIGIN is missing')
+  else {
+    try {
+      const url = new URL(origin)
+      if (url.protocol !== 'https:' || url.origin !== origin) issues.push('PINE_PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash')
+    } catch {
+      issues.push('PINE_PUBLIC_ORIGIN is not a valid URL')
+    }
   }
+  if (code.length < 16 || code.length > 64) issues.push('PINE_ACCESS_CODE must be 16–64 characters')
+  if (password.length < 16 || password.length > 128) issues.push('PINE_FRIEND_GATE_PASSWORD must be 16–128 characters')
+  if (issues.length) throw new Error(issues.join(' | '))
   const app = createApp(cloudDatabase(), code, 4173, undefined, origin, true, undefined, password, true)
   await app.ready()
   return app
