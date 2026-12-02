@@ -21,7 +21,7 @@ export function friendAccess(app: FastifyInstance, origin: URL, password: string
   })
   app.get(path, async (req, reply) => {
     if (req.headers.host !== origin.host) return reply.code(404).send()
-    return reply.header('Cache-Control', 'no-store').type('text/html; charset=utf-8').send(page.replace('action="/friend-access"', 'action="' + path + '"'))
+    return reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'same-origin').type('text/html; charset=utf-8').send(page.replace('action="/friend-access"', 'action="' + path + '"'))
   })
   app.post<{ Body: string }>(path, async (req, reply) => {
     if (req.headers.host !== origin.host || req.headers.origin !== origin.origin) return reply.code(403).send()
@@ -34,7 +34,7 @@ export function friendAccess(app: FastifyInstance, origin: URL, password: string
     if (!timingSafeEqual(Buffer.from(digest(supplied), 'hex'), passwordHash)) {
       attempt.count++
       attempts.set(key, attempt)
-      return reply.header('Cache-Control', 'no-store').code(403).type('text/html; charset=utf-8').send(page.replace('action="/friend-access"', 'action="' + path + '"').replace('<form', '<p role="alert">入口密码不正确。</p><form'))
+      return reply.header('Cache-Control', 'no-store').code(403).header('Referrer-Policy', 'same-origin').type('text/html; charset=utf-8').send(page.replace('action="/friend-access"', 'action="' + path + '"').replace('<form', '<p role="alert">入口密码不正确。</p><form'))
     }
     attempts.delete(key)
     const expires = String(now + 8 * 60 * 60_000)
