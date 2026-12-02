@@ -16,7 +16,7 @@ type Interaction = { likes: number; rating: number | null; ratings: number; comm
 type Account = { name: string | null; favorites: { id: string; name: string; summary?: string; category?: string }[]; storyFavorites: { id: string; title: string; characterId?: string | null }[] }
 const account = ref<Account>()
 const state = ref<Interaction>()
-const permissions = ref({ registration: false, reactions: false, comments: false })
+const permissions = ref({ registration: false, simpleRegistration: false, reactions: false, comments: false })
 const notes = ref<Note[]>([])
 const name = ref('')
 const password = ref('')
@@ -57,10 +57,11 @@ onMounted(() => run(load))
 function login() {
   return run(async () => {
     try {
-      const saved = await request<{ name: string }>('/api/visitor/login', json('POST', {
+      const saved = await request<{ name: string }>(registerOpen.value ? '/api/visitor/signup' : '/api/visitor/login', json('POST', {
         name: name.value, password: password.value,
         captchaId: captchaPayload.value.captchaId, captcha: captchaPayload.value.captcha,
       }))
+      if (registerOpen.value) { registerOpen.value = false; status.value = '注册成功，欢迎来到松界' }
       password.value = ''
       setSession(saved.name)
       await load()
@@ -124,20 +125,20 @@ function moderate(id: string, status: string) {
       </article>
     </template>
     <template v-else>
-      <RegisterFlow v-if="registerOpen && permissions.registration" @done="onRegistered" @close="registerOpen = false" />
+      <RegisterFlow v-if="registerOpen && permissions.registration && !permissions.simpleRegistration" @done="onRegistered" @close="registerOpen = false" />
       <form v-else-if="account && !account.name" class="editor me-login" @submit.prevent="login()">
         <fieldset :disabled="busy">
           <div class="me-login-mark" aria-hidden="true">
             <Icon name="user" />
           </div>
-          <h3>登录松界</h3>
+          <h3>{{ registerOpen ? '注册松界账号' : '登录松界' }}</h3>
           <p class="muted">登录后可以收藏角色、点赞、留言和装扮主页。</p>
           <label>访客昵称<input v-model.trim="name" required minlength="2" maxlength="24" autocomplete="username"></label>
-          <label>访客密码<input v-model="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+          <label>访客密码<input v-model="password" type="password" required minlength="12" maxlength="128" :autocomplete="registerOpen ? 'new-password' : 'current-password'"></label>
           <LoginCaptcha ref="captchaRef" @update="onCaptchaUpdate" />
           <div class="toolbar">
-            <button class="primary">登录</button>
-            <button v-if="permissions.registration" type="button" @click="registerOpen = true">注册新账号</button>
+            <button class="primary">{{ registerOpen ? '创建账号' : '登录' }}</button>
+            <button v-if="permissions.registration" type="button" @click="registerOpen = !registerOpen">{{ registerOpen ? '返回登录' : '注册新账号' }}</button>
           </div>
           <p v-if="permissions.registration" class="muted me-login-hint">注册需绑定 QQ 邮箱或微信，并验证手机号。</p><p v-else class="muted me-login-hint">试用期间，请向站主领取访客账号。</p>
         </fieldset>

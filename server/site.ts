@@ -21,7 +21,7 @@ export function siteRoutes(app: FastifyInstance, db: PrismaClient, admin: boolea
   if (!admin) {
     app.get('/api/site', async () => {
       const { title, theme, registration, reactions, comments, map } = await settings(db)
-      return { title, theme, registration: !friendsOnly && registration, reactions, comments, map }
+      return { title, theme, registration: registration, reactions, comments, map, simpleRegistration: friendsOnly }
     })
     return
   }

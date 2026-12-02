@@ -263,6 +263,35 @@ export function visitorRoutes(app: FastifyInstance, db: PrismaClient, admin: boo
     captchaId: { type: 'string', minLength: 24, maxLength: 24 },
     captcha: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 8 }, minItems: 3, maxItems: 4, uniqueItems: true },
   } } }
+  app.post<{ Body: Credentials & { captchaId: string; captcha: number[] } }>('/api/visitor/signup', { schema: loginSchema }, async (req, reply) => {
+    if (!friendsOnly || !(await settings(db)).registration) return reply.code(403).send({ message: '注册已关闭' })
+    const name = req.body.name.normalize('NFKC').toLowerCase()
+    if (!/^[\p{L}\p{N}_-]{2,24}$/u.test(name)) return reply.code(400).send({ message: '昵称格式无效' })
+    const challenge = await db.verifyCode.findFirst({ where: { target: req.body.captchaId, channel: 'captcha',
+      purpose: 'captcha', usedAt: null, expiresAt: { gt: new Date() } } })
+    if (!challenge) return reply.code(400).send({ message: '人机验证已过期，请刷新验证码' })
+    const consumed = await db.verifyCode.updateMany({ where: { id: challenge.id, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } })
+    if (!consumed.count) return reply.code(400).send()
+    if ([...req.body.captcha].sort((a, b) => a - b).join(',') !== challenge.code) {
+      return reply.code(400).send({ message: '人机验证未通过，请重新点选松果' })
+    }
+    const now = Date.now()
+    if (now >= registrationReset) { registrations = 0; registrationReset = now + 60_000 }
+    if (registrations >= 12 || loginChecks >= 4) return reply.code(429).send({ message: '注册繁忙，请稍后再试' })
+    registrations++
+    loginChecks++
+    const token = randomBytes(32).toString('hex')
+    try {
+      await db.visitor.create({ data: {
+        name, passwordHash: await hashPassword(req.body.password), pinecones: 20,
+        sessions: { create: { tokenHash: digest(token), expiresAt: new Date(now + ttl * 1000) } },
+      } })
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') return reply.code(409).send({ message: '昵称已使用' })
+      throw error
+    } finally { loginChecks-- }
+    return reply.header('Set-Cookie', cookie(token, ttl) + (secureHost && req.headers.host === secureHost ? '; Secure' : '')).code(201).send({ name })
+  })
   app.post<{ Body: Credentials & { captchaId: string; captcha: number[] } }>('/api/visitor/login', { schema: loginSchema }, async (req, reply) => {
     const name = req.body.name.normalize('NFKC').toLowerCase()
     if (!/^[\p{L}\p{N}_-]{2,24}$/u.test(name)) return reply.code(400).send({ message: '昵称格式无效' })
