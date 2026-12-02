@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createApp } from '../server/app'
-import { cloudDatabase } from '../server/cloud-db'
+import { createApp } from '../server/app.js'
+import { cloudDatabase } from '../server/cloud-db.js'
 
 let ready: Promise<FastifyInstance> | undefined
 

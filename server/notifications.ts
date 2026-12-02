@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { visitor } from './visitors'
+import { visitor } from './visitors.js'
 
 type Notify = {
   visitorId: string

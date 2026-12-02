@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { publicCharacter } from './media'
+import { publicCharacter } from './media.js'
 
 const person = { select: { id: true, name: true } } as const
 const select = { id: true, from: person, to: person, label: true, directed: true } as const

@@ -1,11 +1,11 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { digest } from './auth'
-import { mediaLimit } from './media'
-import { isMutual, isBlocked } from './community'
-import { saveCommunityImage } from './images'
-import { notify } from './notifications'
-import { levelTag } from './economy'
+import { digest } from './auth.js'
+import { mediaLimit } from './media.js'
+import { isMutual, isBlocked } from './community.js'
+import { saveCommunityImage } from './images.js'
+import { notify } from './notifications.js'
+import { levelTag } from './economy.js'
 
 const tokenOf = (request: FastifyRequest) =>
   request.headers.cookie?.match(/(?:^|;\s*)pine_visitor=([a-f0-9]{64})(?:;|$)/)?.[1]

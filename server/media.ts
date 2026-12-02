@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { normalizeImage } from './images'
+import { normalizeImage } from './images.js'
 
 export const publicCharacter = { publishedAt: { not: null }, archived: false } as const
 export const mediaLimit = 4 * 1024 * 1024

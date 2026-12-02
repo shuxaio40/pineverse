@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { avatarLimit, removeAvatar, saveAvatar } from './avatars'
-import { visitor } from './visitors'
+import { avatarLimit, removeAvatar, saveAvatar } from './avatars.js'
+import { visitor } from './visitors.js'
 
 /* 每个访客最多创建几个 OC、每个 OC 最多几篇角色故事 */
 export const ocLimit = 6

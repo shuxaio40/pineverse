@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { visitor } from './visitors'
+import { visitor } from './visitors.js'
 
 /* 等级体系：模仿 B 站 Lv1–Lv6 的经验阈值 */
 export const levels = [

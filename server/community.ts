@@ -1,9 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
-import { visitor } from './visitors'
-import { visiblePosts } from './forum'
-import { notify } from './notifications'
-import { grantOnce, levelTag, reward } from './economy'
+import { visitor } from './visitors.js'
+import { visiblePosts } from './forum.js'
+import { notify } from './notifications.js'
+import { grantOnce, levelTag, reward } from './economy.js'
 
 type Db = Prisma.TransactionClient
 

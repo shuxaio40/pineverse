@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
-import { visitor } from './visitors'
-import { settings } from './site'
-import { grantOnce, levelTag, reward } from './economy'
+import { visitor } from './visitors.js'
+import { settings } from './site.js'
+import { grantOnce, levelTag, reward } from './economy.js'
 
 export const kinds = ['story', 'storyOuter', 'storyInner', 'storyExtra', 'timeline', 'wiki', 'campus', 'birthday', 'gallery', 'announcement', 'release'] as const
 const fields = {

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
-import { digest } from './auth'
+import { digest } from './auth.js'
 
 const page = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>松界访问</title><main><h1>松界朋友试用</h1><form method="post" action="/friend-access"><label>网站入口密码 <input type="password" name="password" required maxlength="128" autocomplete="current-password"></label> <button>进入松界</button></form></main></html>'
 

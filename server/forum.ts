@@ -1,11 +1,11 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { digest } from './auth'
-import { mediaLimit, publicCharacter } from './media'
-import { feedTarget, isBlocked, isMutual } from './community'
-import { saveCommunityImage } from './images'
-import { notify } from './notifications'
-import { grantOnce, levelTag, reward } from './economy'
+import { digest } from './auth.js'
+import { mediaLimit, publicCharacter } from './media.js'
+import { feedTarget, isBlocked, isMutual } from './community.js'
+import { saveCommunityImage } from './images.js'
+import { notify } from './notifications.js'
+import { grantOnce, levelTag, reward } from './economy.js'
 
 /* 帖子配图：存 ChatImage，帖子只保存 id 列表 */
 function imageIdsOf(raw: string) {

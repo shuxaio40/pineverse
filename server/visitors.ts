@@ -1,12 +1,12 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
-import { digest, hashPassword, verifyPassword } from './auth'
-import { mediaLimit, publicCharacter } from './media'
-import { settings } from './site'
-import { visiblePosts } from './forum'
-import { normalizeImage } from './images'
-import { grantOnce, levelTag, reward } from './economy'
+import { digest, hashPassword, verifyPassword } from './auth.js'
+import { mediaLimit, publicCharacter } from './media.js'
+import { settings } from './site.js'
+import { visiblePosts } from './forum.js'
+import { normalizeImage } from './images.js'
+import { grantOnce, levelTag, reward } from './economy.js'
 
 const identity = { body: { type: 'object', additionalProperties: false, required: ['name', 'password'], properties: {
   name: { type: 'string', minLength: 2, maxLength: 24, pattern: '^[\\p{L}\\p{N}_-]+$' },

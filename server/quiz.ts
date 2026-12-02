@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { visitor } from './visitors'
-import { award, levelOf } from './economy'
+import { visitor } from './visitors.js'
+import { award, levelOf } from './economy.js'
 
 /* 入站问答：10 道随机题，答对 7 道才能评论留言 */
 export const quizSize = 10

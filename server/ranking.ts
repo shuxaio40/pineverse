@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { visitor } from './visitors'
+import { visitor } from './visitors.js'
 
 /* 热度权重：点赞 1、收藏 2、留言 3、评分人数 2、投果 3、充能 2 */
 const weight = { like: 1, favorite: 2, comment: 3, rating: 2, tip: 3, energy: 2 }

@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import serveStatic from '@fastify/static'
 import { fileURLToPath } from 'node:url'
-import { createApp } from './app'
+import { createApp } from './app.js'
 
 const db = new PrismaClient()
 const adminAccessCode = process.env.PINE_ACCESS_CODE || ''
