@@ -6,7 +6,7 @@ import { cloudDatabase } from '../server/cloud-db.js'
 let ready: Promise<FastifyInstance> | undefined
 
 async function start() {
-  const origin = process.env.PINE_PUBLIC_ORIGIN
+  const origin = process.env.PINE_PUBLIC_ORIGIN?.trim() || 'https://pineverse-gamma.vercel.app'
   const code = process.env.PINE_ACCESS_CODE ?? ''
   const password = process.env.PINE_FRIEND_GATE_PASSWORD ?? ''
   const issues: string[] = []
