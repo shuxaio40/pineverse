@@ -1,0 +1,432 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = "file:./pineverse.db"
+}
+model Character {
+  otherSchool Boolean @default(false)
+  id          String    @id @default(uuid())
+  importKey   String?   @unique
+  name        String
+  summary     String    @default("")
+  biography   String    @default("")
+  sortOrder   Int       @default(2147483647)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  category String @default("")
+  tags String @default("")
+  /* 原画师：这张设定图/头像的绘制者，OC 分类里单独一栏 */
+  artist String @default("")
+  alias String @default("")
+  gender String @default("")
+  age String @default("")
+  species String @default("")
+  occupation String @default("")
+  personality String @default("")
+  appearance String @default("")
+  likes String @default("")
+  birthday String @default("")
+  height String @default("")
+  weight String @default("")
+  archived Boolean @default(false)
+  avatar CharacterAvatar?
+  revisions CharacterRevision[]
+  pinned Boolean @default(false)
+  outgoing Link[] @relation("LinkFrom")
+  incoming Link[] @relation("LinkTo")
+  entries Entry[]
+  media Media[]
+  reactions Reaction[]
+  comments Comment[]
+  /* 访客自己创建的角色（我的 OC）；为空表示站内官方角色 */
+  ownerId String?
+  owner   Visitor? @relation("OwnedCharacters", fields: [ownerId], references: [id], onDelete: SetNull)
+  supports Support[]
+  @@index([publishedAt])
+  @@index([ownerId])
+}
+model Admin {
+  id           Int       @id
+  passwordHash String
+  sessions     Session[]
+}
+model Session {
+  tokenHash String   @id
+  adminId   Int
+  expiresAt DateTime
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+
+model Entry {
+  id          String   @id @default(uuid())
+  kind        String
+  title       String
+  body        String   @default("")
+  published   Boolean  @default(false)
+  characterId String?
+  character   Character? @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  revisions   EntryRevision[]
+  reactions   EntryReaction[]
+  comments    EntryComment[]
+  @@index([kind, published])
+}
+/* 故事 / 档案条目的互动：点赞、收藏、评分 */
+model EntryReaction {
+  visitorId String
+  entryId   String
+  visitor   Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  entry     Entry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  liked     Boolean @default(false)
+  favorite  Boolean @default(false)
+  rating    Int?
+  @@id([visitorId, entryId])
+  @@index([entryId])
+}
+model EntryComment {
+  id        String   @id @default(uuid())
+  entryId   String
+  visitorId String
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  visitor   Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  body      String
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  @@index([entryId, status, createdAt])
+}
+model EntryRevision {
+  id        String   @id @default(uuid())
+  entryId   String
+  snapshot  String
+  createdAt DateTime @default(now())
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  @@index([entryId])
+}
+model CharacterRevision {
+  id String @id @default(uuid())
+  characterId String
+  snapshot String
+  createdAt DateTime @default(now())
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  @@index([characterId])
+}
+model Media {
+  id String @id @default(uuid())
+  title String
+  data Bytes
+  published Boolean @default(false)
+  characterId String?
+  character Character? @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+model Visitor {
+  friendAlias String? @unique
+  publicActivity Boolean @default(false)
+  publicFollowing Boolean @default(false)
+  publicFollowers Boolean @default(false)
+  publicHistory Boolean @default(false)
+  /* 点赞隐私：公开点赞明细 / 是否允许陌生人点赞 */
+  publicLikes Boolean @default(true)
+  strangerLikes Boolean @default(true)
+  lastActive DateTime @default("1970-01-01T00:00:00Z")
+  sharedHistory String @default("[]")
+  gender String @default("")
+  region String @default("")
+  id String @id @default(uuid())
+  name String @unique
+  passwordHash String
+  sessions VisitorSession[]
+  bio String @default("")
+  discoverable Boolean @default(false)
+  avatar Bytes?
+  background Bytes?
+  following Follow[] @relation("Following")
+  followers Follow[] @relation("Followers")
+  reactions Reaction[]
+  comments Comment[]
+  entryReactions EntryReaction[]
+  entryComments EntryComment[]
+  forumPosts ForumPost[] @relation("ForumPosts")
+  forumReplies ForumReply[] @relation("ForumReplies")
+  feedComments FeedComment[] @relation("FeedComments")
+  forumLikes ForumLike[]
+  sentMessages Message[] @relation("MessageFrom")
+  receivedMessages Message[] @relation("MessageTo")
+  notifications Notification[] @relation("Notifications")
+  ownedCharacters Character[] @relation("OwnedCharacters")
+  /* 成长体系：经验值决定 Lv1–Lv6，松果是站内货币 */
+  exp Int @default(0)
+  pinecones Int @default(0)
+  /* 答题转正：答对 7 题以上才允许评论留言 */
+  examPassedAt DateTime?
+  examScore Int @default(0)
+  signRecords SignRecord[]
+  supports Support[]
+  spaceLikes SpaceLike[]
+  spaceReplies SpaceReply[]
+  /* 注册绑定：QQ 邮箱或微信扫码，两者都必须再绑手机号 */
+  qqEmail String? @unique
+  wechatOpenId String? @unique
+  phone String? @unique
+  bindMethod String @default("")
+}
+
+/* 本地模拟验证码：真实发码接入后这张表仍可复用 */
+model VerifyCode {
+  id String @id @default(uuid())
+  target String
+  channel String
+  code String
+  purpose String
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([target, channel, purpose])
+}
+
+/* 每日签到：一天一条，补签也是写这里 */
+model SignRecord {
+  visitorId String
+  day       String
+  visitor   Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([visitorId, day])
+  @@index([day])
+}
+
+/* 互动经验流水：key 唯一，保证同一个人对同一个目标只结算一次经验 */
+model ExpRecord {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  visitorId String
+  amount    Int
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+  @@index([visitorId, createdAt])
+}
+
+/* 投果 / 充能：kind = tip 投果，energy 充能 */
+model Support {
+  id          String    @id @default(uuid())
+  visitorId   String
+  characterId String
+  kind        String
+  amount      Int
+  day         String
+  createdAt   DateTime  @default(now())
+  visitor     Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  @@index([characterId, kind])
+  @@index([visitorId, characterId, kind, day])
+}
+model VisitorSession {
+  tokenHash String @id
+  visitorId String
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+model Reaction {
+  visitorId String
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  characterId String
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  liked Boolean @default(false)
+  favorite Boolean @default(false)
+  rating Int?
+  @@id([visitorId, characterId])
+}
+model Comment {
+  id String @id @default(uuid())
+  visitorId String
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  characterId String
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  body String
+  status String @default("pending")
+  createdAt DateTime @default(now())
+}
+model Site {
+  id Int @id
+  title String
+  theme String
+  registration Boolean
+  reactions Boolean
+  comments Boolean
+  map String
+}
+model Link {
+  id String @id @default(uuid())
+  fromId String
+  toId String
+  from Character @relation("LinkFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to Character @relation("LinkTo", fields: [toId], references: [id], onDelete: Cascade)
+  label String
+  directed Boolean @default(false)
+}
+model Follow {
+  remark String @default("")
+  fromId String
+  toId String
+  from Visitor @relation("Following", fields: [fromId], references: [id], onDelete: Cascade)
+  to Visitor @relation("Followers", fields: [toId], references: [id], onDelete: Cascade)
+  @@id([fromId, toId])
+}
+model ForumPost {
+  visibility String @default("public")
+  audienceId String?
+  sharedCharacterId String?
+  id        String       @id @default(uuid())
+  title     String
+  body      String
+  board     String       @default("hot")
+  pinned    Boolean      @default(false)
+  imageIds  String       @default("[]")
+  authorId  String
+  author    Visitor      @relation("ForumPosts", fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  replies   ForumReply[] @relation("PostReplies")
+  likes     ForumLike[]
+  @@index([createdAt])
+}
+model ForumReply {
+  id        String    @id @default(uuid())
+  postId    String
+  post      ForumPost @relation("PostReplies", fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    Visitor   @relation("ForumReplies", fields: [authorId], references: [id], onDelete: Cascade)
+  /* 回复的那一楼是谁：存 Visitor id，空串表示直接回帖 */
+  replyToId String    @default("")
+  body      String
+  /* 回帖也能带图，存图片 id 的 JSON 数组 */
+  imageIds  String    @default("[]")
+  createdAt DateTime  @default(now())
+  @@index([postId, createdAt])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  fromId    String
+  from      Visitor  @relation("MessageFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        Visitor  @relation("MessageTo", fields: [toId], references: [id], onDelete: Cascade)
+  body      String   @default("")
+  imageId   String?
+  /* 引用回复：存同一会话里另一条私信的 id，空串表示不引用 */
+  replyToId String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([fromId, toId, createdAt])
+  @@index([imageId])
+}
+
+/* 发现流的评论：source 标明这条动态来自哪个模块，targetId 是原内容 id */
+model FeedComment {
+  id          String   @id @default(uuid())
+  source      String
+  targetId    String
+  authorId    String
+  author      Visitor  @relation("FeedComments", fields: [authorId], references: [id], onDelete: Cascade)
+  /* 楼中楼：回复的同一条动态下的另一条评论 */
+  replyToId   String   @default("")
+  replyToName String   @default("")
+  body        String
+  imageIds    String   @default("[]")
+  createdAt   DateTime @default(now())
+  @@index([source, targetId, createdAt])
+  @@index([authorId])
+}
+model ChatImage {
+  ownerId   String?
+  id        String   @id @default(uuid())
+  data      Bytes
+  mime      String   @default("image/jpeg")
+  createdAt DateTime @default(now())
+}
+
+/* 帖子点赞：同一个人对同一条帖子只算一次 */
+model ForumLike {
+  postId    String
+  post      ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  visitorId String
+  visitor   Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  @@id([postId, visitorId])
+  @@index([postId])
+}
+
+/* 站内消息通知：私信、帖子被赞、帖子被回复等 */
+model Notification {
+  id        String   @id @default(uuid())
+  visitorId String
+  visitor   Visitor  @relation("Notifications", fields: [visitorId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actorName String   @default("")
+  kind      String
+  title     String
+  body      String   @default("")
+  link      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([visitorId, read, createdAt])
+}
+
+model CommunityAction {
+  actor String
+  target String
+  kind String
+  value Int @default(0)
+  note String @default("")
+  @@id([actor,target,kind])
+  @@index([kind,target])
+}
+
+model SpaceNote {
+  submitted Boolean @default(false)
+  id String @id @default(uuid())
+  authorId String
+  body String
+  audience String
+  /* 空间动态配图：存 ChatImage id，和论坛共用一套图片接口 */
+  imageIds String @default("[]")
+  createdAt DateTime @default(now())
+  likes SpaceLike[]
+  replies SpaceReply[]
+  @@index([authorId,createdAt])
+}
+
+/* 空间动态点赞：一人一条，取消即删除 */
+model SpaceLike {
+  noteId String
+  visitorId String
+  createdAt DateTime @default(now())
+  note SpaceNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  @@id([noteId, visitorId])
+  @@index([noteId])
+}
+
+model SpaceReply {
+  id String @id @default(uuid())
+  noteId String
+  visitorId String
+  /* 回复的那一楼是谁：存 Visitor id，空串表示直接评论这条动态 */
+  replyToId String @default("")
+  body String
+  /* 回复可以带图 / 表情包，存图片 id 的 JSON 数组 */
+  imageIds String @default("[]")
+  createdAt DateTime @default(now())
+  note SpaceNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  @@index([noteId, createdAt])
+}
+
+model CharacterAvatar {
+  characterId String @id
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  data Bytes
+}

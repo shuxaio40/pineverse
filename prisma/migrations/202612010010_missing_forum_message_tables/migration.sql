@@ -1,0 +1,43 @@
+/* 补齐论坛、私信与聊天图片表：早期只在实际数据库里手工建过，全新安装会缺表 */
+CREATE TABLE IF NOT EXISTS "ForumPost" (
+ "id" TEXT NOT NULL PRIMARY KEY,
+ "title" TEXT NOT NULL,
+ "body" TEXT NOT NULL,
+ "board" TEXT NOT NULL DEFAULT 'hot',
+ "pinned" BOOLEAN NOT NULL DEFAULT false,
+ "authorId" TEXT NOT NULL,
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY ("authorId") REFERENCES "Visitor"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "ForumPost_createdAt_idx" ON "ForumPost"("createdAt");
+
+CREATE TABLE IF NOT EXISTS "ForumReply" (
+ "id" TEXT NOT NULL PRIMARY KEY,
+ "postId" TEXT NOT NULL,
+ "authorId" TEXT NOT NULL,
+ "body" TEXT NOT NULL,
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY ("postId") REFERENCES "ForumPost"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ FOREIGN KEY ("authorId") REFERENCES "Visitor"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "ForumReply_postId_createdAt_idx" ON "ForumReply"("postId","createdAt");
+
+CREATE TABLE IF NOT EXISTS "Message" (
+ "id" TEXT NOT NULL PRIMARY KEY,
+ "fromId" TEXT NOT NULL,
+ "toId" TEXT NOT NULL,
+ "body" TEXT NOT NULL DEFAULT '',
+ "imageId" TEXT,
+ "read" BOOLEAN NOT NULL DEFAULT false,
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY ("fromId") REFERENCES "Visitor"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ FOREIGN KEY ("toId") REFERENCES "Visitor"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "Message_fromId_toId_createdAt_idx" ON "Message"("fromId","toId","createdAt");
+
+CREATE TABLE IF NOT EXISTS "ChatImage" (
+ "id" TEXT NOT NULL PRIMARY KEY,
+ "data" BLOB NOT NULL,
+ "mime" TEXT NOT NULL DEFAULT 'image/jpeg',
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

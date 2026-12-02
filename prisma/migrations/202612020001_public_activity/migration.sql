@@ -1,0 +1,1 @@
+ALTER TABLE "Visitor" ADD COLUMN "publicActivity" BOOLEAN NOT NULL DEFAULT false;

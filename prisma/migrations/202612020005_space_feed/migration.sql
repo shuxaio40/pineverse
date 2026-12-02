@@ -1,0 +1,1 @@
+ALTER TABLE "SpaceNote" ADD COLUMN "submitted" BOOLEAN NOT NULL DEFAULT false;

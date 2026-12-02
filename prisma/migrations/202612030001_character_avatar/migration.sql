@@ -1,0 +1,1 @@
+CREATE TABLE "CharacterAvatar" ("characterId" TEXT NOT NULL PRIMARY KEY, "data" BLOB NOT NULL, FOREIGN KEY ("characterId") REFERENCES "Character" ("id") ON DELETE CASCADE ON UPDATE CASCADE);

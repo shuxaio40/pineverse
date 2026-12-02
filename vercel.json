@@ -1,0 +1,15 @@
+{
+  "framework": "vite",
+  "buildCommand": "prisma generate && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/friend-access",
+      "destination": "/api/friend-access"
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\.[^/]+$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

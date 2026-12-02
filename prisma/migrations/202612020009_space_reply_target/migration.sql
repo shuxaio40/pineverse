@@ -1,0 +1,1 @@
+ALTER TABLE "SpaceReply" ADD COLUMN "replyToId" TEXT NOT NULL DEFAULT '';

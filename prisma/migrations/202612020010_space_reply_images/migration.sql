@@ -1,0 +1,1 @@
+ALTER TABLE "SpaceReply" ADD COLUMN "imageIds" TEXT NOT NULL DEFAULT '[]';

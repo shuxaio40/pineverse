@@ -1,0 +1,13 @@
+/node_modules/
+/dist/
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.local
+.env*
+!.env.example
+/prisma/avatars/
+/active-*.json
+/ngrok-active-processes.json
+/*policy*.json

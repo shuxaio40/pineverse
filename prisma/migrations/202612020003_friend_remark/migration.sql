@@ -1,0 +1,1 @@
+ALTER TABLE "Follow" ADD COLUMN "remark" TEXT NOT NULL DEFAULT '';

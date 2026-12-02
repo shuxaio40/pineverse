@@ -1,0 +1,1 @@
+ALTER TABLE "ForumPost" ADD COLUMN "imageIds" TEXT NOT NULL DEFAULT '[]';
