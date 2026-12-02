@@ -29,7 +29,6 @@ async function start() {
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const app = await (ready ??= start())
-  if (req.url?.split('?')[0] === '/api/friend-access') req.url = '/friend-access'
   await new Promise<void>(resolve => {
     res.once('finish', resolve)
     res.once('close', resolve)
