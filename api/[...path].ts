@@ -28,6 +28,12 @@ async function start() {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  const url = new URL(req.url ?? '/', 'https://pineverse-gamma.vercel.app')
+  const route = url.searchParams.get('__pine_route')
+  if (url.pathname === '/api/dispatch' && route) {
+    url.searchParams.delete('__pine_route')
+    req.url = '/api/' + route + url.search
+  }
   const app = await (ready ??= start())
   await new Promise<void>(resolve => {
     res.once('finish', resolve)

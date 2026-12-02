@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:group/:rest*",
+      "destination": "/api/dispatch?__pine_route=:group/:rest*"
+    },
+    {
       "source": "/friend-access",
       "destination": "/api/friend-access"
     },
